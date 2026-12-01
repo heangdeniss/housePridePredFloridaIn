@@ -7,7 +7,7 @@ Neural-network house price estimator, available as a Streamlit app and as a stat
 ```
 app/         Streamlit app
 data/        trained models and Redfin CSV
-frontend/    static HTML/CSS/JS site (GitHub Pages)
+docs/        static HTML/CSS/JS site (GitHub Pages)
 notebooks/   training and scraping notebooks
 scripts/     export trained weights to the frontend
 tests/       JS-vs-Python prediction check
@@ -25,10 +25,10 @@ streamlit run app/nn_app.py
 
 ## Browser frontend
 
-Open `frontend/index.html` directly, or serve just that folder:
+Open `docs/index.html` directly, or serve just that folder:
 
 ```bash
-python3 -m http.server 8000 --directory frontend
+python3 -m http.server 8000 --directory docs
 ```
 
 Then visit `http://localhost:8000`. Neural-network predictions run in the browser using weights exported from the `.joblib` files via `notebooks/housePricePred.ipynb`. After changing the model, regenerate the browser data with:
@@ -41,4 +41,4 @@ Check the JS math against `nn_app.py` with `node tests/test_frontend.js`.
 
 ## GitHub Pages hosting
 
-Push to GitHub, then in the repository go to **Settings → Pages → Build and deployment**, set **Source: Deploy from a branch**, choose `main` / `/frontend`, and save.
+Push to GitHub, then in the repository go to **Settings → Pages → Build and deployment**, set **Source: Deploy from a branch**, choose `main` / `/docs`, and save.

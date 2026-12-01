@@ -9,7 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-FRONTEND_DIR = ROOT / "frontend"
+DOCS_DIR = ROOT / "docs"
 
 
 def _clean_price(p):
@@ -63,7 +63,7 @@ def main():
         "std_above": float(above.std()),
         "std_below": float(below.std()),
     }
-    out = FRONTEND_DIR / "model-data.js"
+    out = DOCS_DIR / "model-data.js"
     out.write_text("window.MODEL_DATA = " + json.dumps(data, indent=2) + ";\n")
     print(f"Wrote {out} ({len(prices)} listings)")
 
