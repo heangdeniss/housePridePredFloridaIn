@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Florida house price predictor powered by a trained neural network.">
+  <title>Florida House Price Predictor</title>
+  <script>
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>🏠 Florida House Price Predictor</h1>
+      <p>Neural network trained on Redfin Florida listings · above/below median (<span id="median-caption">$499,900</span>)</p>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">🌙 Dark</button>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-labelledby="details-heading">
+      <h2 id="details-heading">Property details</h2>
+      <form id="prediction-form">
+        <label for="beds">Bedrooms</label>
+        <input id="beds" type="number" min="1" max="8" step="1" value="3" required>
+
+        <label for="baths">Bathrooms</label>
+        <input id="baths" type="number" min="1" max="8" step="0.5" value="2" required>
+
+        <label for="sqft">Square footage</label>
+        <input id="sqft" type="number" min="400" max="8000" step="100" value="1500" required>
+
+        <button class="primary" type="submit">Predict price</button>
+      </form>
+
+      <h3>Quick presets</h3>
+      <div class="presets" id="presets">
+        <button type="button" data-beds="2" data-baths="1.5" data-sqft="1000">Cottage<small>2BR · 1.5BA · 1000 sqft</small></button>
+        <button type="button" data-beds="4" data-baths="2.5" data-sqft="2200">Family<small>4BR · 2.5BA · 2200 sqft</small></button>
+        <button type="button" data-beds="5" data-baths="4" data-sqft="3500">Large<small>5BR · 4BA · 3500 sqft</small></button>
+        <button type="button" data-beds="6" data-baths="5.5" data-sqft="5000">Luxury<small>6BR · 5.5BA · 5000 sqft</small></button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="results-heading" aria-live="polite">
+      <h2 id="results-heading">Appraisal results</h2>
+      <div id="output"></div>
+    </section>
+  </main>
+
+  <details class="explainer">
+    <summary>How the model works</summary>
+    <p><strong>Model</strong>: 3-layer sigmoid neural network (3 → 5 → 5 → 1), running locally in your browser.</p>
+    <p><strong>Inputs</strong>: Bedrooms, bathrooms, square footage (z-score normalized).</p>
+    <p><strong>Output</strong>: Probability of being above the median price, converted to a dollar estimate using training-set class statistics.</p>
+    <ul>
+      <li>Above median class: mean ≈ $720K, std ≈ $158K</li>
+      <li>Below median class: mean ≈ $344K, std ≈ $116K</li>
+    </ul>
+    <p>Trained on ~5,500 IQR-cleaned Redfin Florida listings.</p>
+  </details>
+
+  <footer>Estimates are for informational purposes only and are not certified appraisals.</footer>
+
+  <script src="model-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
