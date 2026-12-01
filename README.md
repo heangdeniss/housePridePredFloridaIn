@@ -8,7 +8,7 @@ Neural-network house price estimator, available as a Streamlit app and as a stat
 app/         Streamlit app
 data/        trained models and Redfin CSV
 frontend/    static HTML/CSS/JS site (GitHub Pages)
-notebooks/   training/scraping notebooks + standalone linear-regression notebook
+notebooks/   training/scraping notebooks + standalone logistic-regression notebook
 scripts/     export trained weights to the frontend
 tests/       JS-vs-Python prediction check
 ```
@@ -31,13 +31,13 @@ Open `frontend/index.html` directly, or serve just that folder:
 python3 -m http.server 8000 --directory frontend
 ```
 
-Then visit `http://localhost:8000`. Neural-network and linear-regression predictions both run in the browser using weights exported from the `.joblib` files. The linear model is trained and saved at the end of `notebooks/housePricePred.ipynb`; a self-contained copy is in `notebooks/linear_regression.ipynb`. After changing the models, regenerate the browser data with:
+Then visit `http://localhost:8000`. Neural-network and logistic-regression predictions both run in the browser using weights exported from the `.joblib` files. The logistic model is trained and saved at the end of `notebooks/housePricePred.ipynb`; a self-contained copy is in `notebooks/logistic_regression.ipynb`. After changing the models, regenerate the browser data with:
 
 ```bash
 .venv/bin/python scripts/export_model.py
 ```
 
-Check the JS math against the Python models with `node tests/test_frontend.js`, and check the linear model's R² / above-median precision with `.venv/bin/python tests/test_linear_regression.py`.
+Check the JS math against the Python models with `node tests/test_frontend.js`, and check the logistic model's accuracy / precision / ROC AUC with `.venv/bin/python tests/test_logistic_regression.py`.
 
 ## GitHub Pages hosting
 

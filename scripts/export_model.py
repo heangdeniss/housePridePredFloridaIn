@@ -31,7 +31,7 @@ def _clean_num(v):
 def main():
     model = joblib.load(DATA_DIR / "housePridePredFlorida.joblib")
     stats = joblib.load(DATA_DIR / "training_stats.joblib")
-    linear = joblib.load(DATA_DIR / "linear_regression_model.joblib")
+    logistic = joblib.load(DATA_DIR / "logistic_regression_model.joblib")
 
     # Same cleaning / IQR filtering as nn_app.py's load_model().
     df = pd.read_csv(DATA_DIR / "redfin_properties_all_cities.csv")
@@ -63,11 +63,16 @@ def main():
         "mean_below": float(below.mean()),
         "std_above": float(above.std()),
         "std_below": float(below.std()),
-        "linear": {
-            "coefficients": linear["model"].coef_.tolist(),
-            "intercept": float(linear["model"].intercept_),
-            "mean": linear["mean"].tolist(),
-            "std": linear["std"].tolist(),
+        "logistic": {
+            "coefficients": logistic["model"].coef_[0].tolist(),
+            "intercept": float(logistic["model"].intercept_[0]),
+            "mean": logistic["mean"].tolist(),
+            "std": logistic["std"].tolist(),
+            "threshold": float(logistic["threshold"]),
+            "mean_above": logistic["mean_above"],
+            "mean_below": logistic["mean_below"],
+            "std_above": logistic["std_above"],
+            "std_below": logistic["std_below"],
         },
     }
     out = FRONTEND_DIR / "model-data.js"
