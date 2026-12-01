@@ -13,23 +13,12 @@ function runModel(beds, baths, sqft) {
   const a2 = layer(a1, w.W2, w.b2);
   const prob = sigmoid(a2.reduce((sum, v, i) => sum + v * w.W3[i][0], 0) + w.b3[0][0]);
 
-  return { price: priceFromProbability(prob, DATA), prob };
-}
-
-function priceFromProbability(prob, stats) {
   const above = prob >= 0.5;
-  const mean = above ? stats.mean_above : stats.mean_below;
-  const std = above ? stats.std_above : stats.std_below;
+  const mean = above ? DATA.mean_above : DATA.mean_below;
+  const std = above ? DATA.std_above : DATA.std_below;
   const factor = above ? (prob - 0.5) * 2 : prob * 2;
-  return Math.round(Math.max(30000, mean + (factor - 0.5) * std * 0.5));
-}
-
-function runLogisticRegression(beds, baths, sqft) {
-  const l = DATA.logistic;
-  const x = [beds, baths, sqft].map((v, i) => (v - l.mean[i]) / l.std[i]);
-  const z = l.intercept + x.reduce((sum, v, i) => sum + v * l.coefficients[i], 0);
-  const prob = sigmoid(z);
-  return { price: priceFromProbability(prob, l), prob };
+  const price = Math.round(Math.max(30000, mean + (factor - 0.5) * std * 0.5));
+  return { price, prob };
 }
 
 function getPriceRange(beds, baths, sqft) {
@@ -134,18 +123,14 @@ function renderSamples() {
   document.getElementById('output').innerHTML = `<p class="hint">Configure property details on the left and click <strong>Predict Price</strong>.</p>
     <h3>Sample Predictions</h3>` + samples.map(([desc, beds, baths, sqft]) => {
     const { min, max, price } = getPriceRange(beds, baths, sqft);
-    const logistic = runLogisticRegression(beds, baths, sqft);
     const cat = categorizePrice(price);
-    return `<div class="sample"><strong>${desc}</strong> — NN ${money(price)} · Logistic ${money(logistic.price)} (${(logistic.prob * 100).toFixed(0)}% above) · ${cat.icon} ${cat.name}
+    return `<div class="sample"><strong>${desc}</strong> — ${money(price)} · ${cat.icon} ${cat.name}
       <small>Range: ${money(min)} – ${money(max)} · ${beds}BR ${baths}BA ${sqft.toLocaleString()}sqft</small></div>`;
   }).join('');
 }
 
 function renderResult(beds, baths, sqft) {
   const { min, max, price } = getPriceRange(beds, baths, sqft);
-  const logistic = runLogisticRegression(beds, baths, sqft);
-  const logisticAbove = logistic.prob >= 0.5;
-  const logisticConfidence = Math.abs(logistic.prob - 0.5) * 200;
   const { prob } = runModel(beds, baths, sqft);
   const above = prob >= 0.5;
   const confidence = Math.abs(prob - 0.5) * 200;
@@ -165,9 +150,8 @@ function renderResult(beds, baths, sqft) {
   const insightList = insightsFor(beds, baths, sqft, price, rangePercent, perSqft);
 
   document.getElementById('output').innerHTML = `
-    <div class="model-comparison">
-      ${metric('Neural network', money(price), `${above ? 'Above' : 'Below'} Median · ${confidence.toFixed(1)}% confidence`)}
-      ${metric('Logistic regression', money(logistic.price), `${logisticAbove ? 'Above' : 'Below'} Median · ${logisticConfidence.toFixed(1)}% confidence · ${logistic.price >= price ? '+' : '−'}${money(Math.abs(logistic.price - price))} vs NN`)}
+    <div class="hero-metric">
+      ${metric('Estimated Price', money(price), `${above ? 'Above' : 'Below'} Median · ${confidence.toFixed(1)}% confidence`)}
     </div>
     ${metric('Price Range', `${money(min)} – ${money(max)}`)}
     ${metric('Median Threshold', money(DATA.price_threshold))}
@@ -224,5 +208,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { runModel, runLogisticRegression, getPriceRange, categorizePrice, insightsFor };
+  module.exports = { runModel, getPriceRange, categorizePrice, insightsFor };
 }

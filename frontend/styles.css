@@ -125,9 +125,9 @@ button.primary {
 .metric .value { display: block; font-size: 1.1rem; font-weight: 650; }
 .metric .delta { display: block; color: var(--accent); font-size: .75rem; }
 
-.model-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: .75rem; }
-.model-comparison .metric { min-width: 0; margin: 0; }
-.model-comparison .metric:first-child .value { color: var(--accent); font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.hero-metric { margin-bottom: .75rem; }
+.hero-metric .metric { display: block; margin: 0; }
+.hero-metric .metric .value { color: var(--accent); font-size: clamp(1.4rem, 3vw, 1.9rem); }
 .badge { display: inline-block; margin: .25rem 0; padding: .35rem .75rem; background: var(--accent-soft); border-radius: 999px; font-size: .9rem; }
 .features { margin: 0 0 1rem; color: var(--muted); font-size: .85rem; }
 
@@ -155,5 +155,5 @@ footer { max-width: 1200px; margin: 1.25rem auto 0; color: var(--muted); font-si
 @media (max-width: 800px) {
   body { padding: 0 1rem 2rem; }
   .topbar { align-items: flex-start; flex-direction: column; }
-  .layout, .chart-grid, .model-comparison { grid-template-columns: 1fr; }
+  .layout, .chart-grid { grid-template-columns: 1fr; }
 }

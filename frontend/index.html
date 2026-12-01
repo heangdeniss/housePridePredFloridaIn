@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Florida house price predictor powered by a trained neural network and logistic regression.">
+  <meta name="description" content="Florida house price predictor powered by a trained neural network.">
   <title>Florida House Price Predictor</title>
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -51,8 +51,8 @@
   </main>
 
   <details class="explainer">
-    <summary>How the models work</summary>
-    <p><strong>Models</strong>: 3-layer sigmoid neural network (3 → 5 → 5 → 1) and logistic regression classifier, both running locally in your browser.</p>
+    <summary>How the model works</summary>
+    <p><strong>Model</strong>: 3-layer sigmoid neural network (3 → 5 → 5 → 1), running locally in your browser.</p>
     <p><strong>Inputs</strong>: Bedrooms, bathrooms, square footage (z-score normalized).</p>
     <p><strong>Output</strong>: Probability of being above the median price, converted to a dollar estimate using training-set class statistics.</p>
     <ul>
