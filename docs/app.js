@@ -2,28 +2,25 @@
 const DATA = typeof window !== 'undefined' ? window.MODEL_DATA : globalThis.MODEL_DATA;
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
 
-const sigmoid = x => 1 / (1 + Math.exp(-x));
+const relu = x => Math.max(0, x);
 
 function runModel(beds, baths, sqft) {
   const w = DATA.weights;
   const x = [beds, baths, sqft].map((v, i) => (v - DATA.mean[i]) / DATA.std[i]);
   const layer = (input, weights, bias) => weights[0].map((_, j) =>
-    sigmoid(input.reduce((sum, v, i) => sum + v * weights[i][j], 0) + bias[0][j]));
+    relu(input.reduce((sum, v, i) => sum + v * weights[i][j], 0) + bias[0][j]));
   const a1 = layer(x, w.W1, w.b1);
   const a2 = layer(a1, w.W2, w.b2);
-  const prob = sigmoid(a2.reduce((sum, v, i) => sum + v * w.W3[i][0], 0) + w.b3[0][0]);
+  const out = a2.reduce((sum, v, i) => sum + v * w.W3[i][0], 0) + w.b3[0][0];
 
-  const above = prob >= 0.5;
-  const mean = above ? DATA.mean_above : DATA.mean_below;
-  const std = above ? DATA.std_above : DATA.std_below;
-  const factor = above ? (prob - 0.5) * 2 : prob * 2;
-  const price = Math.round(Math.max(30000, mean + (factor - 0.5) * std * 0.5));
-  return { price, prob };
+  const rawPrice = out * DATA.y_std + DATA.y_mean;
+  const price = Math.round(Math.max(30000, rawPrice));
+  return { price, above: price >= DATA.price_threshold };
 }
 
 function getPriceRange(beds, baths, sqft) {
-  const { price, prob } = runModel(beds, baths, sqft);
-  const half = (prob >= 0.5 ? DATA.std_above : DATA.std_below) * 0.5;
+  const { price } = runModel(beds, baths, sqft);
+  const half = DATA.mae * 0.5;
   return { min: Math.round(Math.max(30000, price - half)), max: Math.round(price + half), price };
 }
 
@@ -131,9 +128,8 @@ function renderSamples() {
 
 function renderResult(beds, baths, sqft) {
   const { min, max, price } = getPriceRange(beds, baths, sqft);
-  const { prob } = runModel(beds, baths, sqft);
-  const above = prob >= 0.5;
-  const confidence = Math.abs(prob - 0.5) * 200;
+  const { above } = runModel(beds, baths, sqft);
+  const diffMedian = price - DATA.price_threshold;
   const cat = categorizePrice(price);
   const perSqft = price / sqft;
   const rangePercent = ((max - min) / price) * 100;
@@ -151,7 +147,7 @@ function renderResult(beds, baths, sqft) {
 
   document.getElementById('output').innerHTML = `
     <div class="hero-metric">
-      ${metric('Estimated Price', money(price), `${above ? 'Above' : 'Below'} Median · ${confidence.toFixed(1)}% confidence`)}
+      ${metric('Estimated Price', money(price), `${above ? 'Above' : 'Below'} Median (${diffMedian >= 0 ? '+' : '−'}${money(Math.abs(diffMedian))} vs median)`)}
     </div>
     ${metric('Price Range', `${money(min)} – ${money(max)}`)}
     ${metric('Median Threshold', money(DATA.price_threshold))}

@@ -14,7 +14,7 @@
   <header class="topbar">
     <div>
       <h1>🏠 Florida House Price Predictor</h1>
-      <p>Neural network trained on Redfin Florida listings · above/below median (<span id="median-caption">$499,900</span>)</p>
+      <p>3-layer ReLU neural network trained on Redfin Florida listings · median (<span id="median-caption">$499,900</span>)</p>
     </div>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">🌙 Dark</button>
   </header>
@@ -52,14 +52,10 @@
 
   <details class="explainer">
     <summary>How the model works</summary>
-    <p><strong>Model</strong>: 3-layer sigmoid neural network (3 → 5 → 5 → 1), running locally in your browser.</p>
+    <p><strong>Model</strong>: 3-layer ReLU neural network (3 → 5 → 5 → 1) with linear output, running locally in your browser.</p>
     <p><strong>Inputs</strong>: Bedrooms, bathrooms, square footage (z-score normalized).</p>
-    <p><strong>Output</strong>: Probability of being above the median price, converted to a dollar estimate using training-set class statistics.</p>
-    <ul>
-      <li>Above median class: mean ≈ $720K, std ≈ $158K</li>
-      <li>Below median class: mean ≈ $344K, std ≈ $116K</li>
-    </ul>
-    <p>Trained on ~5,500 IQR-cleaned Redfin Florida listings.</p>
+    <p><strong>Output</strong>: Direct continuous dollar price estimate (denormalized using training-set price mean and std) with a ±0.5 × MAE range.</p>
+    <p>Trained on 6,635 IQR-cleaned Redfin Florida listings.</p>
   </details>
 
   <footer>Estimates are for informational purposes only and are not certified appraisals.</footer>

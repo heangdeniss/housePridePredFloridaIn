@@ -57,11 +57,11 @@ def main():
         "weights": {key: np_list(value) for key, value in model.items()},
         "mean": stats["mean"].tolist(),
         "std": stats["std"].tolist(),
+        "y_mean": float(stats["y_mean"]),
+        "y_std": float(stats["y_std"]),
+        "mae": float(stats["mae"]),
+        "rmse": float(stats["rmse"]),
         "price_threshold": threshold,
-        "mean_above": float(above.mean()),
-        "mean_below": float(below.mean()),
-        "std_above": float(above.std()),
-        "std_below": float(below.std()),
     }
     out = DOCS_DIR / "model-data.js"
     out.write_text("window.MODEL_DATA = " + json.dumps(data, indent=2) + ";\n")

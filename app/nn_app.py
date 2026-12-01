@@ -60,15 +60,11 @@ def load_model():
         'model': model,
         'stats': stats,
         'price_threshold': threshold,
-        'mean_above': float(above.mean()),
-        'mean_below': float(below.mean()),
-        'std_above':  float(above.std()),
-        'std_below':  float(below.std()),
     }
 
 
 def _run_model(beds, baths, sqft):
-    """Forward pass through the sigmoid neural net. Returns (price, probability)."""
+    """Forward pass through the ReLU regression neural net. Returns (price, above_median)."""
     data = load_model()
     model = data['model']
     stats = data['stats']
@@ -79,19 +75,12 @@ def _run_model(beds, baths, sqft):
     X_norm = (X - mean_t) / std_t
 
     with torch.no_grad():
-        A1   = torch.sigmoid(X_norm @ model['W1'] + model['b1'])
-        A2   = torch.sigmoid(A1     @ model['W2'] + model['b2'])
-        prob = torch.sigmoid(A2     @ model['W3'] + model['b3']).item()
+        A1  = torch.relu(X_norm @ model['W1'] + model['b1'])
+        A2  = torch.relu(A1     @ model['W2'] + model['b2'])
+        out = (A2 @ model['W3'] + model['b3']).item()
 
-    # Convert probability to price estimate (mirrors notebook Cell 47 approach)
-    if prob >= 0.5:
-        confidence_factor = (prob - 0.5) * 2
-        price = data['mean_above'] + (confidence_factor - 0.5) * data['std_above'] * 0.5
-    else:
-        confidence_factor = prob * 2
-        price = data['mean_below'] + (confidence_factor - 0.5) * data['std_below'] * 0.5
-
-    return round(max(30000.0, price), 0), prob
+    price = out * float(stats['y_std']) + float(stats['y_mean'])
+    return round(max(30000.0, price), 0), price >= data['price_threshold']
 
 
 def predict_house_price(beds, baths, sqft):
@@ -105,15 +94,13 @@ def predict_house_price(beds, baths, sqft):
 
 def get_price_range(beds, baths, sqft):
     """
-    Calculate price range using the model's class std as uncertainty.
+    Calculate price range using the model's test MAE as uncertainty.
     Returns: (min_price, max_price, predicted_price)
     """
     try:
-        price, prob = _run_model(beds, baths, sqft)
+        price, _ = _run_model(beds, baths, sqft)
         data = load_model()
-        # Use the within-class standard deviation as the natural spread
-        class_std = data['std_above'] if prob >= 0.5 else data['std_below']
-        half_range = class_std * 0.5
+        half_range = float(data['stats']['mae']) * 0.5
         min_price = max(30000.0, price - half_range)
         max_price = price + half_range
         return round(min_price, 0), round(max_price, 0), price
@@ -588,7 +575,7 @@ def create_feature_impact_chart(beds, baths, sqft):
 
 def main():
     st.title("🏠 Florida House Price Predictor")
-    st.caption("Neural network trained on Redfin Florida listings · predicts above/below median (~$499,900)")
+    st.caption("3-layer ReLU neural network trained on Redfin Florida listings · direct continuous price regression")
     st.divider()
 
     col1, col2 = st.columns([1, 2], gap="large")
@@ -652,15 +639,14 @@ def main():
             min_price, max_price, predicted_price = get_price_range(beds, baths, sqft)
 
             if predicted_price:
-                _, model_prob = _run_model(beds, baths, sqft)
+                _, is_above = _run_model(beds, baths, sqft)
                 model_data = load_model()
-                is_above = model_prob >= 0.5
                 classification = "Above Median" if is_above else "Below Median"
-                confidence_pct = abs(model_prob - 0.5) * 200
+                diff_median = predicted_price - model_data['price_threshold']
 
                 # Main price metric
                 st.metric("Estimated Price", f"${predicted_price:,.0f}",
-                          delta=f"{classification} · {confidence_pct:.1f}% confidence")
+                          delta=f"{classification} ({diff_median:+,.0f} vs median)")
 
                 # Range and threshold info
                 col_r1, col_r2 = st.columns(2)
@@ -774,17 +760,13 @@ def main():
     st.divider()
     with st.expander("ℹ️ How the model works"):
         st.markdown("""
-        **Model**: 3-layer sigmoid neural network (3 → 5 → 5 → 1)
+        **Model**: 3-layer ReLU neural network (3 → 5 → 5 → 1) with linear output
 
         **Inputs**: Bedrooms, Bathrooms, Square Footage (z-score normalized)
 
-        **Output**: Probability of being above the median price (~$499,900)
+        **Output**: Continuous dollar price estimate (denormalized using training-set price mean and std) with ±0.5 × MAE uncertainty range.
 
-        The dollar estimate is derived from training-set class statistics:
-        - **Above median** class: mean ≈ $720K, std ≈ $158K
-        - **Below median** class: mean ≈ $344K, std ≈ $116K
-
-        Trained on ~8,100 Redfin Florida listings (IQR outlier-cleaned).
+        Trained on 6,635 IQR-cleaned Redfin Florida listings.
         """)
 
     st.caption("⚠️ Estimates are for informational purposes only and are not certified appraisals.")
